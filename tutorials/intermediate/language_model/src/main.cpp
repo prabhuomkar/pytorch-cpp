@@ -1,5 +1,6 @@
 // Copyright 2020-present pytorch-cpp Authors
 #include <torch/torch.h>
+#include <cmath>
 #include <iostream>
 #include <iomanip>
 #include <fstream>
@@ -57,7 +58,6 @@ int main() {
     for (size_t epoch = 0; epoch != num_epochs; ++epoch) {
         // Initialize running metrics
         double running_loss = 0.0;
-        double running_perplexity = 0.0;
         size_t running_num_samples = 0;
 
         // Initialize hidden- and cell-states.
@@ -81,7 +81,6 @@ int main() {
 
             // Update running metrics
             running_loss += loss.item<double>() * data.size(0);
-            running_perplexity += torch::exp(loss).item<double>() * data.size(0);
             running_num_samples += data.size(0);
 
             // Backward pass and optimize
@@ -92,10 +91,10 @@ int main() {
         }
 
         auto sample_mean_loss = running_loss / running_num_samples;
-        auto sample_mean_perplexity = running_perplexity / running_num_samples;
+        auto perplexity = std::exp(sample_mean_loss);
 
         std::cout << "Epoch [" << (epoch + 1) << "/" << num_epochs << "], Trainset - Loss: "
-            << sample_mean_loss << ", Perplexity: " << sample_mean_perplexity << '\n';
+            << sample_mean_loss << ", Perplexity: " << perplexity << '\n';
     }
 
     std::cout << "Training finished!\n\n";
